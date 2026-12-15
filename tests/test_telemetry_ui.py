@@ -7,7 +7,12 @@ from PySide6 import QtCore, QtWidgets
 
 from rapidpy_common.hardware import MotorTelemetry
 
-from dc_motor_control.app import MainWindow
+try:
+    from dc_motor_control.app import MainWindow
+except ModuleNotFoundError as exc:  # source checkout
+    if exc.name != "dc_motor_control.app":
+        raise
+    from dc_motor_control.dc_motor_control.app import MainWindow
 
 
 class _FakeScreen:
