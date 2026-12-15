@@ -6,7 +6,7 @@ from threading import Event
 from PySide6 import QtCore
 
 from rapidpy_common.hardware import MotorAxisConfig, MotorSerialClient
-from rapidpy_common.hardware_safety import HardwareSafetyError, HardwareSafetyStore, default_safety_path
+from rapidpy_common.hardware_safety import HardwareSafetyError, HardwareSafetyStore, VALVE_SHARING_APP, default_safety_path
 from rapidpy_common.motor_diagnostic_safety import finish_motor_axes, motor_axes_diagnostic_operation
 from rapidpy_common.safety_ui import CloseoutGuard
 from rapidpy_common.startup_closeout import APPS, CloseoutResult, SafeStateResult, SafetyLifecycle, describe_pending, owner_of
@@ -40,7 +40,8 @@ class MotorSafety:
     def __init__(self, app_id, axes, *, store=None, client_factory=MotorSerialClient):
         self.app_id = app_id
         self.axes = axes
-        self.store = store if store is not None else HardwareSafetyStore(default_safety_path())
+        self.store = store if store is not None else HardwareSafetyStore(
+            default_safety_path(), shares_valves=app_id == VALVE_SHARING_APP)
         self.client_factory = client_factory
         self.bound = {}
         self.clients = {}
