@@ -40,6 +40,7 @@ from rapidpy_common.glass import (  # noqa: E402
     apply_glassmorphism_theme,
     install_glass_shell,
 )
+from rapidpy_common.layout_store import keep_frame_inside  # noqa: E402
 from rapidpy_common.ui import (  # noqa: E402
     apply_window_bounds_guard,
     load_app_icon,
@@ -1638,24 +1639,7 @@ class MainWindow(QtWidgets.QMainWindow):
             min(self.height(), fitted_h),
         )
         self.centralWidget().layout().activate()
-        frame = self.frameGeometry()
-        frame.setSize(QtCore.QSize(
-            min(frame.width(), fitted_w),
-            min(frame.height(), fitted_h),
-        ))
-        if not available.intersects(frame):
-            frame.moveCenter(available.center())
-        else:
-            x = max(
-                available.left(),
-                min(frame.left(), available.right() - frame.width() + 1),
-            )
-            y = max(
-                available.top(),
-                min(frame.top(), available.bottom() - frame.height() + 1),
-            )
-            frame.moveTopLeft(QtCore.QPoint(x, y))
-        self.setGeometry(frame)
+        keep_frame_inside(self, available)
 
     def closeEvent(self, event: QtGui.QCloseEvent) -> None:
         self._closeout.handle_close(event)
