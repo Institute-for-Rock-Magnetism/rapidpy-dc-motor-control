@@ -531,8 +531,13 @@ class MainWindow(QtWidgets.QMainWindow):
         splitter = QtWidgets.QSplitter(QtCore.Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
         splitter.setHandleWidth(8)
-        splitter.addWidget(self._build_control_scroll())
-        splitter.addWidget(self._build_telemetry_panel())
+        controls = self._build_control_scroll()
+        telemetry = self._build_telemetry_panel()
+        splitter.addWidget(controls)
+        splitter.addWidget(telemetry)
+        controls.setMinimumWidth(controls.widget().minimumSizeHint().width() + controls.verticalScrollBar().sizeHint().width())
+        telemetry.setMinimumWidth(telemetry.sizeHint().width())
+        self.setMinimumHeight(620)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([
@@ -605,6 +610,7 @@ class MainWindow(QtWidgets.QMainWindow):
         conn_row.setSpacing(6)
         self.port_edit = QtWidgets.QLineEdit("COM4")
         self.port_edit.setPlaceholderText("COM port")
+        self.port_edit.setMinimumWidth(80)
         self.port_edit.setAccessibleName("Motor serial COM port")
         self.port_edit.setToolTip("RS-232 serial port for the Quicksilver motor chain (57600 baud)")
         self.connect_btn = QtWidgets.QPushButton("Connect")
@@ -937,7 +943,7 @@ class MainWindow(QtWidgets.QMainWindow):
             label.setProperty("channel", channel)
         label.setWordWrap(True)
         label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+        label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Preferred)
         return label
 
     def _update_active_axis_badges(self, axis: MotorAxisConfig) -> None:
