@@ -40,7 +40,7 @@ from rapidpy_common.glass import (  # noqa: E402
     apply_glassmorphism_theme,
     install_glass_shell,
 )
-from rapidpy_common.layout_store import keep_frame_inside  # noqa: E402
+from rapidpy_common.layout_store import allow_maximize, keep_frame_inside  # noqa: E402
 from rapidpy_common.ui import (  # noqa: E402
     apply_window_bounds_guard,
     load_app_icon,
@@ -1604,8 +1604,8 @@ class MainWindow(QtWidgets.QMainWindow):
         fitted_w, fitted_h = workspace_window_size(available, (self.width(), self.height()))
         if self.isMaximized():
             self.showNormal()
-        # The window may grow to the work area; only the startup size is fitted.
-        self.setMaximumSize(available.width(), available.height())
+        # Only the startup size is fitted. A maximum size would remove the Maximize button.
+        allow_maximize(self)
 
         min_size = self.minimumSize()
         if min_size.isValid() and not min_size.isNull():
